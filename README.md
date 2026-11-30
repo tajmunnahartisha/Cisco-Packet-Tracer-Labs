@@ -358,7 +358,7 @@ Open `Final-Term/lab-01/OSPF.pkt` in Cisco Packet Tracer.
 Three 2950-24 switches (S1, S2, S3) connected in a line, with S1 in the middle. S2 and S3 each have three PCs connected to access ports. Four VLANs are created (Faculty/Staff, Students, Guest and Management) and access ports are assigned to them. The links between the switches are 802.1Q trunks with native VLAN 99, and each switch gets a management IP on VLAN 99. PCs in the same VLAN can ping each other across the trunks. PCs in different VLANs cannot, because there is no router.
 
 ### Topology
-![Topology](Final-Term/lab-02/images/topology.png)
+![Topology](Final-Term/lab-02/images/vlan_images.png)
 
 ```
 PC1, PC2, PC3 -- S2 ==(trunk)== S1 ==(trunk)== S3 -- PC4, PC5, PC6
@@ -410,7 +410,7 @@ PC1, PC2, PC3 -- S2 ==(trunk)== S1 ==(trunk)== S3 -- PC4, PC5, PC6
 | S2     | Vlan99    | 172.17.99.12  | 255.255.255.0 |
 | S3     | Vlan99    | 172.17.99.13  | 255.255.255.0 |
 
-![Device Info](Final-Term/lab-02/images/device-info.png)
+
 
 ### Step-by-Step Configuration
 
@@ -550,7 +550,7 @@ Press Enter at `Destination filename [startup-config]?`. The output should show 
 
 The first ping may show a timeout (or `.` on a switch) while ARP resolves. Run it again and it should succeed.
 
-![Ping Test](Final-Term/lab-02/images/ping-test.png)
+
 
 ### Troubleshooting Notes
 - **Ping times out between PCs in the same VLAN:** check `show interfaces trunk` on all three switches. The trunk must be up with the same native VLAN (99) on both ends.
