@@ -358,7 +358,7 @@ Open `Final-Term/lab-01/OSPF.pkt` in Cisco Packet Tracer.
 Three 2950-24 switches (S1, S2, S3) connected in a line, with S1 in the middle. S2 and S3 each have three PCs connected to access ports. Four VLANs are created (Faculty/Staff, Students, Guest and Management) and access ports are assigned to them. The links between the switches are 802.1Q trunks with native VLAN 99, and each switch gets a management IP on VLAN 99. PCs in the same VLAN can ping each other across the trunks. PCs in different VLANs cannot, because there is no router.
 
 ### Topology
-![Topology](Final-Term/lab-02/images/vlan_images.png)
+![Topology](Final-Term/lab-02/images/vlan_image.png)
 
 ```
 PC1, PC2, PC3 -- S2 ==(trunk)== S1 ==(trunk)== S3 -- PC4, PC5, PC6
