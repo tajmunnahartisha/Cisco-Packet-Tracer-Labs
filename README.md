@@ -17,6 +17,7 @@ Cisco Packet Tracer labs for the Computer Networks course at AIUB.
 | Lab | Topic | File |
 |-----|-------|------|
 | [Lab 01](Final-Term/lab-01/) | OSPF routing with three routers | [OSPF.pkt](Final-Term/lab-01/OSPF.pkt) |
+| [Lab 02](Final-Term/lab-02/) | Basic switch configuration and VLANs with three switches | [VLAN.pkt](Final-Term/lab-02/VLAN.pkt) |
 
 ---
 
@@ -348,6 +349,216 @@ write memory
 
 ### How to Open
 Open `Final-Term/lab-01/OSPF.pkt` in Cisco Packet Tracer.
+
+---
+
+## Lab 02: Basic Switch Configuration and VLANs
+
+### Overview
+Three 2950-24 switches (S1, S2, S3) connected in a line, with S1 in the middle. S2 and S3 each have three PCs connected to access ports. Four VLANs are created (Faculty/Staff, Students, Guest and Management) and access ports are assigned to them. The links between the switches are 802.1Q trunks with native VLAN 99, and each switch gets a management IP on VLAN 99. PCs in the same VLAN can ping each other across the trunks. PCs in different VLANs cannot, because there is no router.
+
+### Topology
+![Topology](Final-Term/lab-02/images/topology.png)
+
+```
+PC1, PC2, PC3 -- S2 ==(trunk)== S1 ==(trunk)== S3 -- PC4, PC5, PC6
+```
+
+| Link    | Port A     | Port B     |
+|---------|------------|------------|
+| S1 - S2 | S1 Fa0/1   | S2 Fa0/1   |
+| S1 - S3 | S1 Fa0/2   | S3 Fa0/2   |
+
+### VLAN Plan
+
+| VLAN | Name          | Access Ports | Used By     |
+|------|---------------|--------------|-------------|
+| 10   | faculty/staff | Fa0/11 - 17  | PC1, PC4    |
+| 20   | students      | Fa0/18 - 24  | PC2, PC5    |
+| 30   | guest         | Fa0/6 - 10   | PC3, PC6    |
+| 99   | management    | none (SVI)   | S1, S2, S3  |
+
+### PC Connections
+
+| Device | Switch | Port  | VLAN |
+|--------|--------|-------|------|
+| PC1    | S2     | Fa0/11 | 10  |
+| PC2    | S2     | Fa0/18 | 20  |
+| PC3    | S2     | Fa0/6  | 30  |
+| PC4    | S3     | Fa0/11 | 10  |
+| PC5    | S3     | Fa0/18 | 20  |
+| PC6    | S3     | Fa0/6  | 30  |
+
+### IP Addressing
+
+**End devices**
+
+| Device | VLAN | IP Address    | Subnet Mask   | Default Gateway |
+|--------|------|---------------|---------------|-----------------|
+| PC1    | 10   | 172.17.10.21  | 255.255.255.0 | 172.17.10.1     |
+| PC2    | 20   | 172.17.20.22  | 255.255.255.0 | 172.17.20.1     |
+| PC3    | 30   | 172.17.30.23  | 255.255.255.0 | 172.17.30.1     |
+| PC4    | 10   | 172.17.10.24  | 255.255.255.0 | 172.17.10.1     |
+| PC5    | 20   | 172.17.20.25  | 255.255.255.0 | 172.17.20.1     |
+| PC6    | 30   | 172.17.30.26  | 255.255.255.0 | 172.17.30.1     |
+
+**Switch management (VLAN 99)**
+
+| Switch | Interface | IP Address    | Subnet Mask   |
+|--------|-----------|---------------|---------------|
+| S1     | Vlan99    | 172.17.99.11  | 255.255.255.0 |
+| S2     | Vlan99    | 172.17.99.12  | 255.255.255.0 |
+| S3     | Vlan99    | 172.17.99.13  | 255.255.255.0 |
+
+![Device Info](Final-Term/lab-02/images/device-info.png)
+
+### Step-by-Step Configuration
+
+Run `enable` and `configure terminal` on each switch first. Paste only the commands, not the prompt text.
+
+#### Task 2: Basic Switch Configuration
+
+**Step 2: Re-enable the user ports on S2 and S3**
+
+**S2**
+```
+interface range fa0/6, fa0/11, fa0/18
+ switchport mode access
+ no shutdown
+ exit
+```
+
+**S3**
+```
+interface range fa0/6, fa0/11, fa0/18
+ switchport mode access
+ no shutdown
+ exit
+```
+
+#### Task 4: Configure VLANs on the Switch
+
+**Step 1: Create the VLANs** (on S1, and on S2 and S3 if they do not learn them automatically)
+
+```
+vlan 10
+ name faculty/staff
+vlan 20
+ name students
+vlan 30
+ name guest
+vlan 99
+ name management
+ end
+```
+
+**Step 2: Configure the trunk links with native VLAN 99**
+
+**S1**
+```
+configure terminal
+interface range fa0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 99
+ end
+```
+
+**S2**
+```
+configure terminal
+interface fa0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ end
+```
+
+**S3**
+```
+configure terminal
+interface fa0/2
+ switchport mode trunk
+ switchport trunk native vlan 99
+ end
+```
+
+**Step 3: Assign switch ports to VLANs** (same on S1, S2 and S3)
+
+```
+configure terminal
+interface range fa0/6-10
+ switchport access vlan 30
+interface range fa0/11-17
+ switchport access vlan 10
+interface range fa0/18-24
+ switchport access vlan 20
+ end
+```
+
+**Step 4: Configure the management IP on VLAN 99**
+
+**S1**
+```
+configure terminal
+interface vlan 99
+ ip address 172.17.99.11 255.255.255.0
+ no shutdown
+ end
+```
+
+**S2**
+```
+configure terminal
+interface vlan 99
+ ip address 172.17.99.12 255.255.255.0
+ no shutdown
+ end
+```
+
+**S3**
+```
+configure terminal
+interface vlan 99
+ ip address 172.17.99.13 255.255.255.0
+ no shutdown
+ end
+```
+
+**Step 5: Save the configuration** (on S1, S2 and S3)
+
+```
+copy running-config startup-config
+```
+Press Enter at `Destination filename [startup-config]?`. The output should show `[OK]`.
+
+### Verification
+- `show vlan brief`: VLANs 10, 20, 30 and 99 should exist, and the ports should be in the right VLANs
+- `show interfaces trunk`: S1 Fa0/1 and Fa0/2, S2 Fa0/1 and S3 Fa0/2 should show `trunking`, native VLAN 99, and allowed VLANs 1-1005
+- `show ip interface brief | include Vlan`: Vlan99 should be `up/up` with the correct IP (S1 .11, S2 .12, S3 .13)
+- Make sure no two switches share the same VLAN 99 IP (a `%IP-4-DUPADDR` message means a duplicate)
+
+### Testing
+
+| Source | Destination | Expected Result | Reason |
+|--------|-------------|-----------------|--------|
+| PC4 | PC1 (`172.17.10.21`) | Successful | Same VLAN 10 |
+| PC1 | PC4 (`172.17.10.24`) | Successful | Same VLAN 10 |
+| PC2 | PC5 (`172.17.20.25`) | Successful | Same VLAN 20 |
+| PC3 | PC6 (`172.17.30.26`) | Successful | Same VLAN 30 |
+| PC1 | PC2 / PC3 / PC5 | Failed | Different VLANs, no router |
+| S1 | S2 (`172.17.99.12`) | Successful | Management VLAN 99 |
+| S1 | S3 (`172.17.99.13`) | Successful | Management VLAN 99 |
+
+The first ping may show a timeout (or `.` on a switch) while ARP resolves. Run it again and it should succeed.
+
+![Ping Test](Final-Term/lab-02/images/ping-test.png)
+
+### Troubleshooting Notes
+- **Ping times out between PCs in the same VLAN:** check `show interfaces trunk` on all three switches. The trunk must be up with the same native VLAN (99) on both ends.
+- **Duplicate address warning:** one switch has the wrong VLAN 99 IP. Fix it with `interface vlan 99` and `ip address ...`.
+- **VLAN missing on a switch:** create it with the `vlan` commands above.
+
+### How to Open
+Open `Final-Term/lab-02/VLAN.pkt` in Cisco Packet Tracer.
 
 ---
 
